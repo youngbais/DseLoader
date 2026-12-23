@@ -1,0 +1,35 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Locate MSBuild
+        uses: microsoft/toolcache@v1
+        with:
+          tool: msbuild
+          version: latest
+
+      - name: Restore
+        run: |
+          msbuild DseLoader.sln /t:Restore /m /p:Configuration=Release /p:Platform=x64
+
+      - name: Build
+        run: |
+          msbuild DseLoader.sln /t:Rebuild /m /v:m /p:Configuration=Release /p:Platform=x64
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DseLoader64-windows-x64
+          path: DseLoader/x64/Release/DseLoader64.exe
